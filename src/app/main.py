@@ -19,16 +19,9 @@ from src.app.views import (
     p03_financial_statements,
     p04_ratio_analysis,
     p16_data_quality,
-    p17_sec_footnotes,
-    p18_mda_analysis,
-    p19_internal_controls,
-    p20_disclosure_checklist,
-    p21_peer_disclosures,
-    p22_robinhood_case_study,
     p23_financial_performance,
     p25_app_guide,
     p_forward,
-    p_study,
 )
 from src.storage.db import init_schema
 
@@ -41,7 +34,7 @@ st.set_page_config(
 
 
 def main() -> None:
-    """Show the core analytics views alongside the SEC reporting and control modules."""
+    """Show the focused financial analysis and data-quality views."""
     inject_cute_theme()
     init_schema()
 
@@ -50,16 +43,9 @@ def main() -> None:
         "Company Explorer": st.Page(p02_company_explorer.render, title="Company Explorer", icon="🔎", url_path="company-explorer"),
         "Financial Statements": st.Page(p03_financial_statements.render, title="Financial Statements", icon="📑", url_path="financial-statements"),
         "Ratios and Benchmarks": st.Page(p04_ratio_analysis.render, title="Ratios and Benchmarks", icon="📐", url_path="ratios"),
-        "SEC Footnote Disclosures": st.Page(p17_sec_footnotes.render, title="SEC Footnote Disclosures", icon="📜", url_path="sec-footnotes"),
-        "MD&A Analysis": st.Page(p18_mda_analysis.render, title="MD&A Analysis", icon="📝", url_path="mda-analysis"),
-        "Internal Controls & Tie-Outs": st.Page(p19_internal_controls.render, title="Internal Controls & Tie-Outs", icon="🛡️", url_path="internal-controls"),
-        "GAAP / SEC Disclosure Checklist": st.Page(p20_disclosure_checklist.render, title="GAAP / SEC Disclosure Checklist", icon="☑️", url_path="disclosure-checklist"),
-        "Peer Disclosure Benchmarking": st.Page(p21_peer_disclosures.render, title="Peer Disclosure Benchmarking", icon="⚖️", url_path="peer-disclosures"),
         "Data Quality": st.Page(p16_data_quality.render, title="Data Quality & Validation", icon="✅", url_path="data-quality"),
-        "Robinhood Case Study": st.Page(p22_robinhood_case_study.render, title="Robinhood Case Study", icon="🪙", url_path="robinhood-case-study"),
         "Financial Performance": st.Page(p23_financial_performance.render, title="Financial Performance", icon="📊", url_path="financial-performance"),
         "Revenue Forecast": st.Page(p_forward.render, title="Revenue Forecast", icon="📈", url_path="revenue-forecast"),
-        "Research Note": st.Page(p_study.render, title="Research Note", icon="🔬", url_path="research-note"),
     }
     guide_page = st.Page(
         lambda: p25_app_guide.render(guide_targets),
@@ -76,17 +62,10 @@ def main() -> None:
             guide_targets["Financial Statements"],
             guide_targets["Ratios and Benchmarks"],
             guide_targets["Revenue Forecast"],
-            guide_targets["Research Note"],
             guide_targets["Financial Performance"],
         ],
-        "SEC Reporting & Controls": [
-            guide_targets["SEC Footnote Disclosures"],
-            guide_targets["MD&A Analysis"],
-            guide_targets["Internal Controls & Tie-Outs"],
-            guide_targets["GAAP / SEC Disclosure Checklist"],
-            guide_targets["Peer Disclosure Benchmarking"],
+        "Data & Quality": [
             guide_targets["Data Quality"],
-            guide_targets["Robinhood Case Study"],
         ],
     }
 

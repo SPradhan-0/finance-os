@@ -2,25 +2,20 @@
 
 Finance OS is a Python and Streamlit project that organizes SEC filing data, FRED macroeconomic series, and Yahoo Finance prices for six public companies. Its SQLite panel contains 330 firm-quarters across consumer staples (PG, CL, KMB) and software (ADBE, MSFT, CRM).
 
-The dashboard includes an App Guide, financial analysis views, a Data Quality & Validation page, SEC reporting and control modules, and a standalone Robinhood case study:
+The interview-focused dashboard highlights company performance, forecasting, and data quality:
 
 - **Financial Performance**: company and peer trend review with quarterly or annual views, calculated margins and return metrics, fiscal-period labels, mapped XBRL tag provenance, and quarter/YTD/annual comparisons against prior-year actuals.
-- **Retail Category Model**: fictional category economics with interactive sales growth, discount, COGS, and inventory assumptions. No real retailer internal data is used.
+- **Revenue Forecast**: exploratory four-quarter scenarios with model evaluation and explicit forecast limitations.
+- **Financial Statements and Ratios**: reported filing data with mapped-source details and calculated profitability and return measures.
+- **Data Quality & Validation**: coverage checks, accounting identities, and source-data exceptions.
 
-- **SEC Footnote Disclosures**: Deterministic extraction and classification of 10-K and 10-Q footnotes across ten accounting categories, including investments/fair value and credit losses where applicable, with original text and EDGAR links.
-- **MD&A Analysis**: Item 7 (10-K) and Item 2 (10-Q) commentary extraction linked to reported GAAP financial metrics and YoY changes.
-- **Internal Controls & Tie-Outs**: SOX-inspired analytical control catalog (`CTRL-01`–`CTRL-08`), XBRL and YTD-bridge tie-outs, exception tracking, and explicit human sign-off workflow (not a formal SOX 404 compliance claim).
-- **GAAP / SEC Disclosure Checklist**: Configurable checklist separating regulatory references and analytical review suggestions, linking filing evidence, and tracking human review progress separately from automated findings.
-- **Peer Disclosure Benchmarking**: Cross-company and multi-period policy, timing, quantitative, and language-shift comparisons across PG, CL, KMB, ADBE, MSFT, and CRM.
-- **Robinhood Case Study**: Accession-pinned review of Robinhood's FY2025 amended 10-K and Q3 2026 10-Q, with extracted statements, MD&A, footnotes, and two deterministic tie-outs. The case study is separate from the six-company warehouse.
-
-Control exceptions retain status and investigation-note changes in an append-only history. Reviewer names are user-entered and are not authenticated identities. Controls with insufficient source values are not treated as passes.
+The repository retains additional SEC disclosure, internal-control, research, and case-study modules, but they are omitted from the main dashboard navigation to keep the interview demo focused.
 
 ## Optional AI Configuration
 
 External AI summarization is **off by default** and never sends data externally unless explicitly configured via environment variables (`TICKERBELL_AI_ENABLED=true`, `TICKERBELL_AI_PROVIDER=anthropic|openai`, and the corresponding `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`). All AI-generated summaries remain separated from extracted SEC facts and require human verification.
 
-The AI feature currently summarizes selected footnote passages with source links; it is not a general chat assistant over all company data.
+The optional AI adapter is used by a retained SEC footnote module and is not presented in the interview-focused dashboard.
 
 The financial analysis covers margins, free cash flow, ROIC, and DuPont ratios. Revenue forecasts and the macro regressions are exploratory. The macro results are descriptive associations from a six-company sample, not causal evidence or company guidance. Banks and energy companies are excluded because their statements are not directly comparable to this panel.
 
@@ -51,12 +46,12 @@ For a public demo, set the Streamlit secret `TICKERBELL_READ_ONLY = "true"`. Thi
 
 ## Data and scope
 
-Historical variance comparisons use the same fiscal quarter in the prior year, fiscal YTD through the same quarter number, or the prior annual fiscal-year filing. The YTD view requires complete quarter coverage; percentages use the absolute prior value as denominator and are omitted for zero/missing prior values. These are historical actual comparisons, not budget variances. The retail scenario models annual simulated values as sales × (1 + growth) × (1 − discount), gross profit as net sales less scenario COGS, and operating income as gross profit less fixed hypothetical operating expenses. Inventory turnover uses scenario COGS divided by modeled inventory; inventory days equal 365 divided by turnover. The simplified retail model does not estimate customer demand response to discounts or classify all store-level costs.
+Historical variance comparisons use the same fiscal quarter in the prior year, fiscal YTD through the same quarter number, or the prior annual fiscal-year filing. The YTD view requires complete quarter coverage; percentages use the absolute prior value as denominator and are omitted for zero/missing prior values. These are historical actual comparisons, not budget variances.
 
 - SEC Company Facts supplies reported financial facts. Missing GAAP tags remain missing rather than being filled with estimates.
 - Fiscal period ends are aligned to calendar quarters for comparison; this does not make different fiscal years equivalent.
 - The relative-value figures are a screen based on available prices, shares, net debt, EBITDA, and free cash flow. They are not price targets.
-- Forecast and scenario values are model outputs, not company budgets or guidance.
+- Forecast values are model outputs, not company budgets or guidance.
 - MD&A and footnote extraction use deterministic parsing and keyword rules; unusual filing layouts can be missed, so extracted passages need human review.
 - Checklist references and applicability support review but do not certify GAAP or SEC compliance. Peer text similarities and differences are screening cues, not evidence of an accounting policy change or noncompliance.
 - Finance OS is an educational analysis and disclosure review tool, not a formal SOX control environment, audit opinion, or substitute for professional accounting review.

@@ -9,11 +9,11 @@ from src.app.ui_components import render_page_header
 
 def render(page_links: dict[str, object] | None = None) -> None:
     render_page_header(
-        "App Guide", "A short route through company results, filing sources, and data checks",
+        "App Guide", "A short route through company results, comparisons, and data checks",
         data_badge="Guide",
     )
     st.markdown(
-        "Start with a company and period, then follow a result to its filing or check. "
+        "Start with a company and period, then compare results and check the underlying data. "
         "The guide is built into the app and does not send questions or data to an AI service."
     )
 
@@ -49,14 +49,10 @@ def render(page_links: dict[str, object] | None = None) -> None:
         st.write("It means the current value is higher than the comparison period. Whether that is favorable depends on the metric and the business context.")
     with st.expander("What is ROIC?"):
         st.write("Return on invested capital compares trailing 12-month NOPAT with average invested capital. Open Metric Definitions on Financial Performance for the project formula and source requirements.")
-    with st.expander("Are the control checks an audit?"):
-        st.write("No. They are analytical checks to help locate differences. They do not certify GAAP or SEC compliance and do not replace professional review.")
-
     st.markdown("### Other useful pages")
     extra_links = [
-        "Company Explorer", "Ratios and Benchmarks", "SEC Footnote Disclosures",
-        "MD&A Analysis", "Internal Controls & Tie-Outs", "GAAP / SEC Disclosure Checklist",
-        "Peer Disclosure Benchmarking",
+        "Company Explorer", "Ratios and Benchmarks", "Revenue Forecast",
+        "Financial Performance", "Data Quality",
     ]
     available = [(name, page_links[name]) for name in extra_links if page_links and name in page_links]
     if available:
