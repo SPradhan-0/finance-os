@@ -22,16 +22,14 @@ def compute_financial_ratios(panel_df: pd.DataFrame) -> pd.DataFrame:
         g = grp.sort_values("calendar_quarter").reset_index(drop=True).copy()
 
         # Core derived cash flow & EBITDA
-        capex_clean = g["capex"].fillna(0.0) if "capex" in g.columns else 0.0
         g["free_cash_flow"] = np.where(
-            g["operating_cash_flow"].notna(),
-            g["operating_cash_flow"] - capex_clean,
+            g["operating_cash_flow"].notna() & g["capex"].notna(),
+            g["operating_cash_flow"] - g["capex"],
             np.nan,
         )
-        da_clean = g["depreciation_amortization"].fillna(0.0) if "depreciation_amortization" in g.columns else 0.0
         g["ebitda"] = np.where(
-            g["operating_income"].notna(),
-            g["operating_income"] + da_clean,
+            g["operating_income"].notna() & g["depreciation_amortization"].notna(),
+            g["operating_income"] + g["depreciation_amortization"],
             np.nan,
         )
 
@@ -53,18 +51,17 @@ def compute_financial_ratios(panel_df: pd.DataFrame) -> pd.DataFrame:
         g["working_capital"] = g["current_assets"] - g["current_liabilities"]
         g["current_ratio"] = _safe_div(g["current_assets"], g["current_liabilities"])
 
-        inv_clean = g["inventory"].fillna(0.0) if "inventory" in g.columns else 0.0
-        g["quick_ratio"] = _safe_div(g["current_assets"] - inv_clean, g["current_liabilities"])
+        g["quick_ratio"] = _safe_div(g["current_assets"] - g["inventory"], g["current_liabilities"])
 
         # Debt & leverage
         st_debt = g["short_term_debt"] if "short_term_debt" in g.columns else pd.Series(np.nan, index=g.index)
         lt_debt = g["long_term_debt"] if "long_term_debt" in g.columns else pd.Series(np.nan, index=g.index)
-        has_any_debt = st_debt.notna() | lt_debt.notna()
-        g["total_debt"] = np.where(has_any_debt, st_debt.fillna(0.0) + lt_debt.fillna(0.0), np.nan)
+        has_all_debt = st_debt.notna() & lt_debt.notna()
+        g["total_debt"] = (st_debt + lt_debt).where(has_all_debt)
 
-        cash_total = g["cash_and_equivalents"].fillna(0.0) + g["short_term_investments"].fillna(0.0)
-        g["cash_and_st_investments"] = np.where(
-            g["cash_and_equivalents"].notna(), cash_total, np.nan
+        cash_total = g["cash_and_equivalents"] + g["short_term_investments"]
+        g["cash_and_st_investments"] = cash_total.where(
+            g["cash_and_equivalents"].notna() & g["short_term_investments"].notna()
         )
         g["net_debt"] = g["total_debt"] - g["cash_and_st_investments"]
 
@@ -91,9 +88,10 @@ def compute_financial_ratios(panel_df: pd.DataFrame) -> pd.DataFrame:
         g["roe_pct"] = _safe_div(g["net_income_ttm"], avg_equity) * 100.0
 
         # ROIC = NOPAT_TTM / Avg Invested Capital
-        eff_tax = _safe_div(g["income_tax"], g["pretax_income"]).clip(lower=0.0, upper=0.50).fillna(0.21)
-        nopat_ttm = g["operating_income_ttm"] * (1.0 - eff_tax)
-        invested_cap = g["total_debt"].fillna(0.0) + g["stockholders_equity"] - g["cash_and_equivalents"].fillna(0.0)
+        eff_tax = _safe_div(g["income_tax"], g["pretax_income"]).clip(lower=0.0, upper=0.50)
+        g["nopat"] = g["operating_income"] * (1.0 - eff_tax)
+        nopat_ttm = g["nopat"].rolling(4, min_periods=4).sum()
+        invested_cap = g["total_debt"] + g["stockholders_equity"] - g["cash_and_equivalents"]
         invested_cap = invested_cap.where(invested_cap > 0, np.nan)
         avg_invested_cap = invested_cap.rolling(4, min_periods=2).mean()
         g["roic_pct"] = _safe_div(nopat_ttm, avg_invested_cap) * 100.0
@@ -124,9 +122,9 @@ def compute_financial_ratios(panel_df: pd.DataFrame) -> pd.DataFrame:
         g["fcf_conversion_pct"] = _safe_div(g["fcf_ttm"], g["net_income_ttm"].where(g["net_income_ttm"] > 0, np.nan)) * 100.0
 
         g["dso_days"] = _safe_div(g["accounts_receivable"], g["revenue_ttm"]) * 365.0
-        g["dio_days"] = _safe_div(g["inventory"].fillna(0.0), g["cost_of_revenue_ttm"]) * 365.0
+        g["dio_days"] = _safe_div(g["inventory"], g["cost_of_revenue_ttm"]) * 365.0
         g["dpo_days"] = _safe_div(g["accounts_payable"], g["cost_of_revenue_ttm"]) * 365.0
-        g["cash_conversion_cycle_days"] = g["dso_days"] + g["dio_days"].fillna(0.0) - g["dpo_days"]
+        g["cash_conversion_cycle_days"] = g["dso_days"] + g["dio_days"] - g["dpo_days"]
 
         # CapEx Intensity, SBC Intensity, and Accruals Earnings Quality
         g["capex_intensity_pct"] = _safe_div(g["capex"], g["revenue"]) * 100.0
@@ -140,8 +138,8 @@ def compute_financial_ratios(panel_df: pd.DataFrame) -> pd.DataFrame:
         # Validation flags against GAAP totals
         gp_err = _safe_div((g["revenue"] - g["cost_of_revenue"] - g["gross_profit"]).abs(), g["revenue"])
         bs_err = _safe_div((g["total_assets"] - (g["total_liabilities"] + g["stockholders_equity"])).abs(), g["total_assets"])
-        g["gaap_gp_reconciled"] = (gp_err.isna() | (gp_err < 0.02)).astype(int)
-        g["gaap_bs_reconciled"] = (bs_err.isna() | (bs_err < 0.02)).astype(int)
+        g["gaap_gp_reconciled"] = (gp_err < 0.02).where(gp_err.notna())
+        g["gaap_bs_reconciled"] = (bs_err < 0.02).where(bs_err.notna())
 
         frames.append(g)
 

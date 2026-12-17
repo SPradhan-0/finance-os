@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import plotly.graph_objects as go
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 
 
 SECTOR_COLORS = {
@@ -19,6 +21,18 @@ TICKER_COLORS = {
     "ADBE": "#168A8A",
     "CRM": "#7B91C8",
 }
+
+
+def is_read_only_demo() -> bool:
+    """Return whether visitor-facing review and control writes should be disabled."""
+    env_value = os.getenv("TICKERBELL_READ_ONLY", "false")
+    if env_value.strip().lower() in {"1", "true", "yes"}:
+        return True
+    try:
+        secret_value = st.secrets.get("TICKERBELL_READ_ONLY", False)
+    except StreamlitSecretNotFoundError:
+        secret_value = False
+    return str(secret_value).strip().lower() in {"1", "true", "yes"}
 
 CUTE_COLORWAY = ["#3478D4", "#6D8FE0", "#2896A5", "#756CC8", "#4F6E9D", "#A18BC7"]
 
@@ -184,8 +198,7 @@ def render_page_header(title: str, subtitle: str, data_badge: str = "GAAP Actual
 def render_simulation_disclaimer(context: str = "forecasts and budgets") -> None:
     """Render mandatory separation disclaimer for simulated vs GAAP reported figures."""
     st.info(
-        f"Reported history comes from SEC filings and is not filled in when a tag is missing. These {context} are my assumptions (`is_simulated = 1`), kept apart from the GAAP figures.",
-        icon="✨",
+        f"The {context} use the assumptions shown and are separate from SEC-reported figures.",
     )
 
 

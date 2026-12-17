@@ -2,7 +2,10 @@
 
 Finance OS is a Python and Streamlit project that organizes SEC filing data, FRED macroeconomic series, and Yahoo Finance prices for six public companies. Its SQLite panel contains 330 firm-quarters across consumer staples (PG, CL, KMB) and software (ADBE, MSFT, CRM).
 
-The dashboard includes financial analysis views, a Data Quality & Validation page, SEC reporting and control modules, and a standalone Robinhood case study:
+The dashboard includes an App Guide, financial analysis views, a Data Quality & Validation page, SEC reporting and control modules, and a standalone Robinhood case study:
+
+- **Financial Performance**: company and peer trend review with quarterly or annual views, calculated margins and return metrics, fiscal-period labels, mapped XBRL tag provenance, and quarter/YTD/annual comparisons against prior-year actuals.
+- **Retail Category Model**: fictional category economics with interactive sales growth, discount, COGS, and inventory assumptions. No real retailer internal data is used.
 
 - **SEC Footnote Disclosures**: Deterministic extraction and classification of 10-K and 10-Q footnotes across ten accounting categories, including investments/fair value and credit losses where applicable, with original text and EDGAR links.
 - **MD&A Analysis**: Item 7 (10-K) and Item 2 (10-Q) commentary extraction linked to reported GAAP financial metrics and YoY changes.
@@ -24,7 +27,9 @@ The financial analysis covers margins, free cash flow, ROIC, and DuPont ratios. 
 ## Run locally
 
 ```bash
+python3 -m venv .venv
 source .venv/bin/activate
+python -m pip install -r requirements.txt
 streamlit run src/app/main.py
 ```
 
@@ -40,9 +45,13 @@ Run the automated tests from the project root with `.venv/bin/pytest -q`.
 
 ## Share the app
 
-`http://localhost:8501` is reachable only from this Mac. To publish a shareable link, put the project in a GitHub repository and deploy it through [Streamlit Community Cloud](https://share.streamlit.io) with `src/app/main.py` as the app file. Include `src/`, `companies.yaml`, `requirements.txt`, `.streamlit/config.toml`, `data/processed/finance_os.db`, `data/case_study/robinhood/`, and `docs/`. `.gitignore` excludes the virtual environment, raw re-downloadable data, and local secrets.
+`http://localhost:8501` is reachable only from this Mac. To publish a shareable link, push this repository to GitHub, then create an app in [Streamlit Community Cloud](https://share.streamlit.io) using the `main` branch and `src/app/main.py` entrypoint. Keep `src/`, `companies.yaml`, `requirements.txt`, `.streamlit/config.toml`, `data/processed/finance_os.db`, `data/case_study/robinhood/`, and `docs/` in the repository. `.gitignore` excludes the virtual environment, raw re-downloadable data, and local secrets.
+
+For a public demo, set the Streamlit secret `TICKERBELL_READ_ONLY = "true"`. This leaves analysis and downloads available while disabling control runs and reviewer/checklist edits. Community Cloud does not guarantee persistence for files written at runtime, and SQLite review changes would otherwise be shared across visitors. For an editable multi-user deployment, move review data to a hosted database and add authentication. Never commit API keys; configure them in the hosting platform's secrets settings.
 
 ## Data and scope
+
+Historical variance comparisons use the same fiscal quarter in the prior year, fiscal YTD through the same quarter number, or the prior annual fiscal-year filing. The YTD view requires complete quarter coverage; percentages use the absolute prior value as denominator and are omitted for zero/missing prior values. These are historical actual comparisons, not budget variances. The retail scenario models annual simulated values as sales × (1 + growth) × (1 − discount), gross profit as net sales less scenario COGS, and operating income as gross profit less fixed hypothetical operating expenses. Inventory turnover uses scenario COGS divided by modeled inventory; inventory days equal 365 divided by turnover. The simplified retail model does not estimate customer demand response to discounts or classify all store-level costs.
 
 - SEC Company Facts supplies reported financial facts. Missing GAAP tags remain missing rather than being filled with estimates.
 - Fiscal period ends are aligned to calendar quarters for comparison; this does not make different fiscal years equivalent.

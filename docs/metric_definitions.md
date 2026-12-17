@@ -20,6 +20,10 @@ The three-step TTM identity is:
 
 The program compares the left-hand decomposition with its calculated ROE, with a tolerance below `0.0001` percentage points. In the current data, 330 rows exist; 294 have evaluable values and all 294 meet tolerance. The other 36 are **INSUFFICIENT DATA** because the TTM/average-balance inputs are not available or usable. A previous flag incorrectly treated missing error values as passes; code now retains missing as null and assigns an explicit `INSUFFICIENT DATA` status. Do not say “330 checks passed.”
 
+## Missing inputs in calculated ratios
+
+The ratio calculation now leaves FCF unavailable unless both operating cash flow and capex are present, and leaves EBITDA unavailable unless operating income and depreciation/amortization are present. Quick ratio and inventory days also remain unavailable when required inventory data is missing. ROIC uses period-level NOPAT (`operating income × (1 − effective tax rate)`) only when tax expense and pre-tax income support an observed rate; the existing effective-tax-rate guardrail clips that rate to 0%–50%. It no longer inserts an assumed 21% rate when inputs are unavailable. Gross-profit and balance-sheet reconciliation flags remain null when source values are insufficient instead of counting those rows as passes.
+
 ## “One month to 33 seconds”
 
 The checked-in code and data do not contain a benchmark log or reproducible baseline defining a one-month manual process or a 33-second refresh interval. That statement is not defensible from this repository alone and should be removed from a resume unless you can document both workflows, what was timed, machine/environment, and repeated run results. If timed independently, describe only the measured automated run and label the prior manual duration as an estimate with a clear basis.

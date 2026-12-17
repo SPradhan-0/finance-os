@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.app.data_loader import load_table
-from src.app.ui_components import render_page_header
+from src.app.ui_components import is_read_only_demo, render_page_header
 from src.controls.framework import (
     run_internal_controls,
     submit_review_decision,
@@ -20,6 +20,7 @@ def render() -> None:
         "SOX-inspired automated validation controls, SEC filing tie-outs, exception tracking, and human sign-off",
         data_badge="Analytical Control Framework",
     )
+    read_only = is_read_only_demo()
 
     st.info(
         "Educational & Analytical Framework Notice: This module implements SOX-inspired reconciliation "
@@ -27,16 +28,19 @@ def render() -> None:
         "Controls are never automatically approved; reviewer sign-off requires explicit human action."
     )
 
-    col_btn, col_sp = st.columns([1.2, 3.0])
-    if col_btn.button("Run All Automated Controls Now"):
-        stats = run_internal_controls()
-        st.cache_data.clear()
-        st.success(
-            f"Recorded {stats['executions']} control executions "
-            f"(PASS={stats['passes']}, WARN={stats['warns']}, FAIL={stats['fails']}, "
-            f"NOT RUN={stats.get('not_runs', 0)}, Tie-Out Rows={stats['tie_out_rows']})."
-        )
-        st.rerun()
+    if read_only:
+        st.info("Online demo mode: viewing is enabled; control runs and reviewer updates are disabled.")
+    else:
+        col_btn, _ = st.columns([1.2, 3.0])
+        if col_btn.button("Run All Automated Controls Now"):
+            stats = run_internal_controls()
+            st.cache_data.clear()
+            st.success(
+                f"Recorded {stats['executions']} control executions "
+                f"(PASS={stats['passes']}, WARN={stats['warns']}, FAIL={stats['fails']}, "
+                f"NOT RUN={stats.get('not_runs', 0)}, Tie-Out Rows={stats['tie_out_rows']})."
+            )
+            st.rerun()
 
     defs = load_table("control_definitions")
     execs = load_table("control_executions")
@@ -178,31 +182,34 @@ def render() -> None:
             exc_rows = exceptions.sort_values("exception_id", ascending=False).reset_index(drop=True)
             e_idx = st.selectbox("Select Exception to Investigate / Resolve", range(len(exc_opts)), format_func=lambda i: exc_opts[i])
             sel_exc = exc_rows.iloc[e_idx]
-            with st.form("exc_update_form"):
-                new_status = st.selectbox(
-                    "Exception Status",
-                    ["Open", "In Review", "Resolved", "Accepted"],
-                    index=["Open", "In Review", "Resolved", "Accepted"].index(
-                        "In Review" if str(sel_exc["exception_status"]) == "Under Investigation" else str(sel_exc["exception_status"])
-                    ),
-                )
-                inv_notes = st.text_area("Investigation Notes", value=str(sel_exc["investigation_notes"] or ""))
-                res_notes = st.text_area("Resolution Notes", value=str(sel_exc["resolution_notes"] or ""))
-                changed_by = st.text_input(
-                    "Updated by (user-entered; identity is not authenticated)",
-                    value="",
-                )
-                if st.form_submit_button("Save Exception Update"):
-                    update_exception_status(
-                        exception_id=int(sel_exc["exception_id"]),
-                        exception_status=new_status,
-                        investigation_notes=inv_notes,
-                        resolution_notes=res_notes,
-                        changed_by=changed_by,
+            if read_only:
+                st.caption("Exception changes are disabled in this online demo.")
+            else:
+                with st.form("exc_update_form"):
+                    new_status = st.selectbox(
+                        "Exception Status",
+                        ["Open", "In Review", "Resolved", "Accepted"],
+                        index=["Open", "In Review", "Resolved", "Accepted"].index(
+                            "In Review" if str(sel_exc["exception_status"]) == "Under Investigation" else str(sel_exc["exception_status"])
+                        ),
                     )
-                    st.cache_data.clear()
-                    st.success("Exception record updated.")
-                    st.rerun()
+                    inv_notes = st.text_area("Investigation Notes", value=str(sel_exc["investigation_notes"] or ""))
+                    res_notes = st.text_area("Resolution Notes", value=str(sel_exc["resolution_notes"] or ""))
+                    changed_by = st.text_input(
+                        "Updated by (user-entered; identity is not authenticated)",
+                        value="",
+                    )
+                    if st.form_submit_button("Save Exception Update"):
+                        update_exception_status(
+                            exception_id=int(sel_exc["exception_id"]),
+                            exception_status=new_status,
+                            investigation_notes=inv_notes,
+                            resolution_notes=res_notes,
+                            changed_by=changed_by,
+                        )
+                        st.cache_data.clear()
+                        st.success("Exception record updated.")
+                        st.rerun()
             with st.expander("Change history"):
                 if exception_history.empty:
                     st.caption("No changes recorded yet.")
@@ -266,26 +273,29 @@ def render() -> None:
             ]
             r_idx = st.selectbox("Select Control Execution for Explicit Review", range(len(rev_opts)), format_func=lambda i: rev_opts[i])
             sel_rev = rev_rows.iloc[r_idx]
-            with st.form("review_signoff_form"):
-                prep = st.text_input("Prepared By", value=str(sel_rev["prepared_by"] or "Automated Control Runner"))
-                rev_by = st.text_input("Reviewed By (required for Approval)", value=str(sel_rev["reviewed_by"] or ""))
-                app_opts = ["Pending Review", "Approved", "Changes Requested", "Rejected"]
-                app_st = st.selectbox("Approval Status", app_opts, index=app_opts.index(str(sel_rev["approval_status"])))
-                comments = st.text_area("Review Comments", value=str(sel_rev["review_comments"] or ""))
-                if st.form_submit_button("Submit Review Decision"):
-                    try:
-                        submit_review_decision(
-                            entity_type=str(sel_rev["entity_type"]),
-                            entity_id=int(sel_rev["entity_id"]),
-                            ticker=str(sel_rev["ticker"]),
-                            calendar_quarter=str(sel_rev["calendar_quarter"]) if pd.notna(sel_rev["calendar_quarter"]) else None,
-                            prepared_by=prep,
-                            reviewed_by=rev_by,
-                            review_comments=comments,
-                            approval_status=app_st,
-                        )
-                        st.cache_data.clear()
-                        st.success("Review decision saved.")
-                        st.rerun()
-                    except ValueError as err:
-                        st.error(str(err))
+            if read_only:
+                st.caption("Reviewer sign-off is disabled in this online demo.")
+            else:
+                with st.form("review_signoff_form"):
+                    prep = st.text_input("Prepared By", value=str(sel_rev["prepared_by"] or "Automated Control Runner"))
+                    rev_by = st.text_input("Reviewed By (required for Approval)", value=str(sel_rev["reviewed_by"] or ""))
+                    app_opts = ["Pending Review", "Approved", "Changes Requested", "Rejected"]
+                    app_st = st.selectbox("Approval Status", app_opts, index=app_opts.index(str(sel_rev["approval_status"])))
+                    comments = st.text_area("Review Comments", value=str(sel_rev["review_comments"] or ""))
+                    if st.form_submit_button("Submit Review Decision"):
+                        try:
+                            submit_review_decision(
+                                entity_type=str(sel_rev["entity_type"]),
+                                entity_id=int(sel_rev["entity_id"]),
+                                ticker=str(sel_rev["ticker"]),
+                                calendar_quarter=str(sel_rev["calendar_quarter"]) if pd.notna(sel_rev["calendar_quarter"]) else None,
+                                prepared_by=prep,
+                                reviewed_by=rev_by,
+                                review_comments=comments,
+                                approval_status=app_st,
+                            )
+                            st.cache_data.clear()
+                            st.success("Review decision saved.")
+                            st.rerun()
+                        except ValueError as err:
+                            st.error(str(err))

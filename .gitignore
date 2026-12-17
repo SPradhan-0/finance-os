@@ -11,6 +11,8 @@ __pycache__/
 
 # Raw SEC/FRED/market payloads can be re-downloaded. The dashboard reads the SQLite warehouse.
 data/raw/
+data/processed/*.db-shm
+data/processed/*.db-wal
 
 # Local Streamlit secrets (never commit)
 .streamlit/secrets.toml

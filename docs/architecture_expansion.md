@@ -7,9 +7,12 @@ TickerBell is an existing Python, SQLite, and Streamlit financial analysis proje
 - `src/ingestion/` collects SEC Company Facts, SEC filing documents, FRED series, and Yahoo Finance prices. Filing HTML is cached locally and registered with filing metadata, URLs, retrieval status, byte counts, and a SHA-256 digest.
 - `src/storage/` standardizes financial facts, aligns fiscal periods for panel comparison, and manages SQLite schema migrations. Standardized company and filing records use upserts so reruns preserve dependent disclosure and control data.
 - `src/analytics/` calculates statements, ratios, margins, ROIC, DuPont relationships, forecasts, and tie-out helpers.
+- `src/analytics/performance.py` calculates same-fiscal-quarter, fiscal-YTD, and annual historical actual variances with explicit incomplete-period handling. `src/analytics/retail_scenario.py` keeps the fictional retailer assumptions and calculation logic separate from Streamlit.
 - `src/disclosures/` extracts MD&A and footnote text, classifies footnotes deterministically, compares language across peers and periods, and contains the opt-in AI summary adapter.
 - `src/controls/` runs reproducible analytical controls, stores execution and reconciliation records, manages exceptions, and provides disclosure checklist evidence and reviewer workflows.
 - `src/app/` contains the Streamlit navigation and page views. The reporting pages include footnotes, MD&A, controls/tie-outs and exception tracking, checklist review, peer disclosure comparison, and data quality/validation. Other financial analysis pages remain part of the app.
+- `src/app/views/p23_financial_performance.py` provides company/peer financial trends, calculated metrics, historical comparisons, and quarterly mapped-tag source traces. `p24_retail_finance.py` is a clearly labeled fictional retail scenario page.
+- `src/app/views/p25_app_guide.py` provides a deterministic, no-AI visitor guide with in-app links and plain-language explanations. `TICKERBELL_READ_ONLY=true` disables reviewer and control writes for public demo hosting.
 - `src/run_all.py` coordinates ingestion, standardization, analytics, SEC disclosure extraction, peer comparisons, controls, and checklist evidence generation.
 
 ## Data flow

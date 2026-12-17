@@ -6,7 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.app.data_loader import load_table
-from src.app.ui_components import render_page_header
+from src.app.ui_components import is_read_only_demo, render_page_header
 from src.controls.checklist import (
     populate_checklist_evidence,
     update_checklist_evidence_status,
@@ -20,6 +20,9 @@ def render() -> None:
         "Configurable accounting & SEC reporting checklist linked to extracted filing evidence",
         data_badge="Review Workflow",
     )
+    read_only = is_read_only_demo()
+    if read_only:
+        st.info("Online demo mode: checklist findings are available to review; edits are disabled.")
 
     st.caption(
         "Items explicitly distinguish authoritative GAAP/SEC regulatory requirements from analytical review suggestions. "
@@ -106,58 +109,62 @@ def render() -> None:
         st.text_area("Linked Filing Evidence", value=str(row["evidence_text"] or ""), height=180, disabled=True)
 
     with right:
-        with st.form("checklist_review_form"):
-            st_opts = ["Present", "Missing", "Not Applicable", "Requires Review"]
-            new_st = st.selectbox("Evidence Finding", st_opts, index=st_opts.index(str(row["status"])))
-            new_progress = st.selectbox(
-                "Review Progress",
-                progress_options,
-                index=progress_options.index(str(row["review_progress"])),
-            )
-            rev_by = st.text_input("Reviewed By", value=str(row["reviewed_by"] or ""))
-            comments = st.text_area("Reviewer Comments", value=str(row["reviewer_comments"] or ""), height=120)
-            if st.form_submit_button("Save Checklist Review"):
-                update_checklist_evidence_status(
-                    evidence_id=int(row["evidence_id"]),
-                    status=new_st,
-                    reviewer_comments=comments,
-                    reviewed_by=rev_by,
-                    review_progress=new_progress,
+        if read_only:
+            st.caption("Checklist edits are disabled in this online demo.")
+        else:
+            with st.form("checklist_review_form"):
+                st_opts = ["Present", "Missing", "Not Applicable", "Requires Review"]
+                new_st = st.selectbox("Evidence Finding", st_opts, index=st_opts.index(str(row["status"])))
+                new_progress = st.selectbox(
+                    "Review Progress",
+                    progress_options,
+                    index=progress_options.index(str(row["review_progress"])),
                 )
-                st.cache_data.clear()
-                st.success("Checklist item updated.")
-                st.rerun()
-
-    with st.expander("Configure Checklist Items (Add or Update Requirement)"):
-        with st.form("config_checklist_form"):
-            c_a, c_b = st.columns(2)
-            new_id = c_a.text_input("Item ID", placeholder="e.g., SUPP-01")
-            new_cat = c_b.selectbox(
-                "Category",
-                sorted(items["category"].unique().tolist()),
-            )
-            new_title = st.text_input("Requirement Title")
-            new_desc = st.text_area("Requirement Description")
-            c_c, c_d, c_e = st.columns(3)
-            new_type = c_c.selectbox("Item Type", ["Regulatory Requirement", "Analytical Review Suggestion"])
-            new_forms = c_d.text_input("Applicable Forms", value="10-K, 10-Q")
-            new_ref = c_e.text_input("Authoritative / Source Reference", placeholder="e.g., ASC 405-50")
-            req_j = st.checkbox("Requires Professional Accounting Judgment", value=True)
-            if st.form_submit_button("Add / Update Checklist Item & Re-Screen"):
-                if new_id.strip() and new_title.strip():
-                    upsert_checklist_item(
-                        item_id=new_id,
-                        category=new_cat,
-                        requirement_title=new_title,
-                        requirement_description=new_desc or new_title,
-                        item_type=new_type,
-                        applicable_forms=new_forms,
-                        regulatory_reference=new_ref or "User Configured",
-                        requires_judgment=req_j,
+                rev_by = st.text_input("Reviewed By", value=str(row["reviewed_by"] or ""))
+                comments = st.text_area("Reviewer Comments", value=str(row["reviewer_comments"] or ""), height=120)
+                if st.form_submit_button("Save Checklist Review"):
+                    update_checklist_evidence_status(
+                        evidence_id=int(row["evidence_id"]),
+                        status=new_st,
+                        reviewer_comments=comments,
+                        reviewed_by=rev_by,
+                        review_progress=new_progress,
                     )
-                    populate_checklist_evidence()
                     st.cache_data.clear()
-                    st.success(f"Saved checklist item {new_id}.")
+                    st.success("Checklist item updated.")
                     st.rerun()
-                else:
-                    st.error("Item ID and Requirement Title are required.")
+
+    if not read_only:
+        with st.expander("Configure Checklist Items (Add or Update Requirement)"):
+            with st.form("config_checklist_form"):
+                c_a, c_b = st.columns(2)
+                new_id = c_a.text_input("Item ID", placeholder="e.g., SUPP-01")
+                new_cat = c_b.selectbox(
+                    "Category",
+                    sorted(items["category"].unique().tolist()),
+                )
+                new_title = st.text_input("Requirement Title")
+                new_desc = st.text_area("Requirement Description")
+                c_c, c_d, c_e = st.columns(3)
+                new_type = c_c.selectbox("Item Type", ["Regulatory Requirement", "Analytical Review Suggestion"])
+                new_forms = c_d.text_input("Applicable Forms", value="10-K, 10-Q")
+                new_ref = c_e.text_input("Authoritative / Source Reference", placeholder="e.g., ASC 405-50")
+                req_j = st.checkbox("Requires Professional Accounting Judgment", value=True)
+                if st.form_submit_button("Add / Update Checklist Item & Re-Screen"):
+                    if new_id.strip() and new_title.strip():
+                        upsert_checklist_item(
+                            item_id=new_id,
+                            category=new_cat,
+                            requirement_title=new_title,
+                            requirement_description=new_desc or new_title,
+                            item_type=new_type,
+                            applicable_forms=new_forms,
+                            regulatory_reference=new_ref or "User Configured",
+                            requires_judgment=req_j,
+                        )
+                        populate_checklist_evidence()
+                        st.cache_data.clear()
+                        st.success(f"Saved checklist item {new_id}.")
+                        st.rerun()
+                    else:
+                        st.error("Item ID and Requirement Title are required.")
