@@ -1,0 +1,116 @@
+# Finance OS Extensible Company & Macro Universe Configuration
+# Adding new companies or macro series requires only editing this YAML file.
+
+project:
+  name: "Finance OS"
+  version: "1.0.0"
+  sec_user_agent: "FinanceOS-Research contact@financeos.local"
+  sec_rate_limit_seconds: 0.20
+  min_history_years: 10
+  start_date: "2013-01-01"
+
+companies:
+  - ticker: "PG"
+    name: "The Procter & Gamble Company"
+    cik: "0000080424"
+    sector: "Consumer Staples"
+    industry: "Household & Personal Products"
+    fiscal_year_end_month: 6
+    currency: "USD"
+
+  - ticker: "CL"
+    name: "Colgate-Palmolive Company"
+    cik: "0000021665"
+    sector: "Consumer Staples"
+    industry: "Household & Personal Products"
+    fiscal_year_end_month: 12
+    currency: "USD"
+
+  - ticker: "KMB"
+    name: "Kimberly-Clark Corporation"
+    cik: "0000055785"
+    sector: "Consumer Staples"
+    industry: "Household & Personal Products"
+    fiscal_year_end_month: 12
+    currency: "USD"
+
+  - ticker: "ADBE"
+    name: "Adobe Inc."
+    cik: "0000796343"
+    sector: "Technology"
+    industry: "Application Software"
+    fiscal_year_end_month: 11
+    currency: "USD"
+
+  - ticker: "MSFT"
+    name: "Microsoft Corporation"
+    cik: "0000789019"
+    sector: "Technology"
+    industry: "Systems & Enterprise Software"
+    fiscal_year_end_month: 6
+    currency: "USD"
+
+  - ticker: "CRM"
+    name: "Salesforce, Inc."
+    cik: "0001108524"
+    sector: "Technology"
+    industry: "Cloud Enterprise Software"
+    fiscal_year_end_month: 1
+    currency: "USD"
+
+macro_series:
+  - series_id: "CPIAUCSL"
+    name: "Consumer Price Index for All Urban Consumers"
+    category: "Inflation"
+    frequency: "Monthly"
+    units: "Index 1982-1984=100"
+    transformation: "yoy_pct"
+
+  - series_id: "PPIACO"
+    name: "Producer Price Index by Commodity: All Commodities"
+    category: "Producer Prices"
+    frequency: "Monthly"
+    units: "Index 1982=100"
+    transformation: "yoy_pct"
+
+  - series_id: "FEDFUNDS"
+    name: "Effective Federal Funds Rate"
+    category: "Interest Rates"
+    frequency: "Monthly"
+    units: "Percent"
+    transformation: "level"
+
+  - series_id: "GDPC1"
+    name: "Real Gross Domestic Product"
+    category: "Economic Growth"
+    frequency: "Quarterly"
+    units: "Billions of Chained 2017 Dollars"
+    transformation: "yoy_pct"
+
+  - series_id: "PCE"
+    name: "Personal Consumption Expenditures"
+    category: "Consumer Spending"
+    frequency: "Monthly"
+    units: "Billions of Dollars"
+    transformation: "yoy_pct"
+
+  - series_id: "UNRATE"
+    name: "Unemployment Rate"
+    category: "Labor Market"
+    frequency: "Monthly"
+    units: "Percent"
+    transformation: "level"
+
+  - series_id: "DGS10"
+    name: "10-Year Treasury Constant Maturity Rate"
+    category: "Interest Rates"
+    frequency: "Daily"
+    units: "Percent"
+    transformation: "level"
+
+  - series_id: "DTWEXBGS"
+    name: "Nominal Broad U.S. Dollar Index"
+    category: "Foreign Exchange"
+    frequency: "Daily"
+    units: "Index Jan 2006=100"
+    transformation: "yoy_pct"
