@@ -26,12 +26,10 @@ from src.app.views import (
     p21_peer_disclosures,
     p22_robinhood_case_study,
     p23_financial_performance,
-    p24_retail_finance,
     p25_app_guide,
     p_forward,
     p_study,
 )
-from src.disclosures.ai_assistant import get_ai_config
 from src.storage.db import init_schema
 
 
@@ -60,7 +58,6 @@ def main() -> None:
         "Data Quality": st.Page(p16_data_quality.render, title="Data Quality & Validation", icon="✅", url_path="data-quality"),
         "Robinhood Case Study": st.Page(p22_robinhood_case_study.render, title="Robinhood Case Study", icon="🪙", url_path="robinhood-case-study"),
         "Financial Performance": st.Page(p23_financial_performance.render, title="Financial Performance", icon="📊", url_path="financial-performance"),
-        "Retail Category Model": st.Page(p24_retail_finance.render, title="Retail Category Model", icon="🛍️", url_path="retail-category-model"),
         "Revenue Forecast": st.Page(p_forward.render, title="Revenue Forecast", icon="📈", url_path="revenue-forecast"),
         "Research Note": st.Page(p_study.render, title="Research Note", icon="🔬", url_path="research-note"),
     }
@@ -81,7 +78,6 @@ def main() -> None:
             guide_targets["Revenue Forecast"],
             guide_targets["Research Note"],
             guide_targets["Financial Performance"],
-            guide_targets["Retail Category Model"],
         ],
         "SEC Reporting & Controls": [
             guide_targets["SEC Footnote Disclosures"],
@@ -98,8 +94,6 @@ def main() -> None:
 
     with st.sidebar:
         st.page_link(guide_page, label="App Guide", icon="🧭")
-
-    sec_footnotes_page = guide_targets["SEC Footnote Disclosures"]
 
     with st.sidebar:
         st.markdown(
@@ -123,20 +117,6 @@ def main() -> None:
             """,
             unsafe_allow_html=True,
         )
-
-        # Small launcher for the existing, opt-in SEC disclosure AI support.
-        with st.popover("✨", help="AI disclosure helper"):
-            ai_cfg = get_ai_config()
-            st.markdown("**TickerBell AI helper**")
-            st.caption(
-                "Use the SEC Footnote Disclosures page to generate a source-linked "
-                "summary of an extracted filing passage. AI output requires human review."
-            )
-            if ai_cfg.enabled:
-                st.success(f"External AI is enabled ({ai_cfg.provider}).")
-            else:
-                st.info("External AI is off. The footnote page uses a deterministic preview.")
-            st.page_link(sec_footnotes_page, label="Open SEC Footnote Disclosures", icon="📜")
 
     nav.run()
 

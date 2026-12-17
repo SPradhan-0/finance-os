@@ -36,7 +36,7 @@ def render(page_links: dict[str, object] | None = None) -> None:
         [
             {"Type": "Reported", "Meaning": "Values extracted from SEC filings. Missing source values are left blank."},
             {"Type": "Calculated", "Meaning": "Ratios and comparisons calculated from reported inputs; definitions are on the relevant page."},
-            {"Type": "Illustrative", "Meaning": "Retail Category Model assumptions are fictional and separate from company results."},
+            {"Type": "Illustrative", "Meaning": "Scenario assumptions are separate from reported company results."},
         ],
         use_container_width=True,
         hide_index=True,
@@ -56,7 +56,7 @@ def render(page_links: dict[str, object] | None = None) -> None:
     extra_links = [
         "Company Explorer", "Ratios and Benchmarks", "SEC Footnote Disclosures",
         "MD&A Analysis", "Internal Controls & Tie-Outs", "GAAP / SEC Disclosure Checklist",
-        "Peer Disclosure Benchmarking", "Retail Category Model",
+        "Peer Disclosure Benchmarking",
     ]
     available = [(name, page_links[name]) for name in extra_links if page_links and name in page_links]
     if available:
