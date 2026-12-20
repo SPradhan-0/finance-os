@@ -146,7 +146,7 @@ def inject_cute_theme() -> None:
     )
 
 
-def render_page_header(title: str, subtitle: str, data_badge: str = "GAAP Actuals") -> None:
+def render_page_header(title: str, subtitle: str = "", data_badge: str = "GAAP Actuals") -> None:
     """Render a soft blue banner header with a provenance pill badge."""
     inject_cute_theme()
     is_actual = "Actual" in data_badge and "Simulated" not in data_badge
@@ -154,6 +154,10 @@ def render_page_header(title: str, subtitle: str, data_badge: str = "GAAP Actual
     badge_fg = "#35669F" if is_actual else "#625A9B"
     badge_bd = "#C9DDF3" if is_actual else "#D9D5F0"
     badge_icon = "◆" if is_actual else "✦"
+    subtitle_html = (
+        f'<p style="margin:0.22rem 0 0 0;color:#617792;font-size:0.93rem;">{subtitle}</p>'
+        if subtitle else ""
+    )
 
     st.markdown(
         f"""
@@ -174,7 +178,7 @@ def render_page_header(title: str, subtitle: str, data_badge: str = "GAAP Actual
                     TickerBell
                 </div>
                 <h1 style="margin:0;font-size:1.72rem;font-weight:800;color:#233B5D;">{title}</h1>
-                <p style="margin:0.22rem 0 0 0;color:#617792;font-size:0.93rem;">{subtitle}</p>
+                {subtitle_html}
             </div>
             <span style="
                 background:{badge_bg};

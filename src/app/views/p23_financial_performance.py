@@ -21,7 +21,7 @@ AMOUNT_METRICS = {
 
 def render() -> None:
     render_page_header(
-        "Financial Performance", "Reported results, peer trends, and prior-year comparisons",
+        "Financial Performance",
         data_badge="Reported and calculated financials",
     )
     quarterly = load_table("standardized_financials")

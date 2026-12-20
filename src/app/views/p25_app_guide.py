@@ -9,13 +9,9 @@ from src.app.ui_components import render_page_header
 
 def render(page_links: dict[str, object] | None = None) -> None:
     render_page_header(
-        "App Guide", "A short route through company results, comparisons, and data checks",
-        data_badge="Guide",
+        "App Guide", data_badge="Guide",
     )
-    st.markdown(
-        "Start with a company and period, then compare results and check the underlying data. "
-        "The guide is built into the app and does not send questions or data to an AI service."
-    )
+    st.markdown("Start with a company and period, then compare results and check the underlying data.")
 
     st.markdown("### Pick a starting point")
     starters = [

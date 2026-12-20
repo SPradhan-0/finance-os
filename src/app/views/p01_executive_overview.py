@@ -15,7 +15,6 @@ from src.app.ui_components import SECTOR_COLORS, TICKER_COLORS, apply_plotly_the
 def render() -> None:
     render_page_header(
         "Company overview",
-        "A plain-language look at six public companies",
         data_badge="Reported GAAP Actuals",
     )
 
@@ -29,7 +28,6 @@ def render() -> None:
         return
 
     st.markdown(
-        "Use this page to get oriented, compare company performance, and follow a number back to its source. "
         "The figures below come from reported filings and market data; forecasts live in separate sections."
     )
     st.caption(

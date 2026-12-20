@@ -13,7 +13,6 @@ from src.app.ui_components import apply_plotly_theme, render_page_header
 def render() -> None:
     render_page_header(
         "Company Explorer",
-        "Deep-dive fundamental, balance sheet, and equity market profile per constituent",
         data_badge="Reported GAAP + Market Actuals",
     )
 

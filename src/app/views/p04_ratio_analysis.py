@@ -12,7 +12,6 @@ from src.app.ui_components import apply_plotly_theme, render_page_header
 def render() -> None:
     render_page_header(
         "Ratios and peers",
-        "Margins, DuPont, leverage, and the same metrics set next to the other five companies",
         data_badge="Reported GAAP Actuals",
     )
 

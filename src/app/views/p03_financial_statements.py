@@ -14,7 +14,6 @@ from src.app.ui_components import render_page_header
 def render() -> None:
     render_page_header(
         "Statements",
-        "Income statement, balance sheet, and cash flow, with one quarter tied back to the filing",
         data_badge="Reported GAAP Actuals",
     )
 
