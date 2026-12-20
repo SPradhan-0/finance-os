@@ -12,7 +12,7 @@ from src.app.views.forecast_shared import render_forecast_view
 
 def render() -> None:
     render_page_header(
-        "Forward look",
+        "Revenue Forecast",
         data_badge="Model, not guidance",
     )
     render_simulation_disclaimer("forward paths")

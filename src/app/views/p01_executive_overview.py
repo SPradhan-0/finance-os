@@ -14,7 +14,7 @@ from src.app.ui_components import SECTOR_COLORS, TICKER_COLORS, apply_plotly_the
 
 def render() -> None:
     render_page_header(
-        "Company overview",
+        "Executive Overview",
         data_badge="Reported GAAP Actuals",
     )
 

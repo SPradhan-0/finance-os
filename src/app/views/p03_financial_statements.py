@@ -13,7 +13,7 @@ from src.app.ui_components import render_page_header
 
 def render() -> None:
     render_page_header(
-        "Statements",
+        "Financial Statements",
         data_badge="Reported GAAP Actuals",
     )
 

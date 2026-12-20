@@ -11,7 +11,7 @@ from src.app.ui_components import render_page_header
 
 def render() -> None:
     render_page_header(
-        "Data Quality and Source Management",
+        "Data Quality & Validation",
         "Warehouse coverage, accounting checks, and filing provenance",
         data_badge="Audit & Provenance",
     )

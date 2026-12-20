@@ -11,7 +11,7 @@ from src.app.ui_components import apply_plotly_theme, render_page_header
 
 def render() -> None:
     render_page_header(
-        "Ratios and peers",
+        "Ratios and Benchmarks",
         data_badge="Reported GAAP Actuals",
     )
 
