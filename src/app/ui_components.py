@@ -177,8 +177,7 @@ def render_page_header(title: str, subtitle: str = "", data_badge: str = "GAAP A
                 <div style="font-size:0.75rem;font-weight:700;color:#5279AF;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:0.15rem;">
                     TickerBell
                 </div>
-                <h1 style="margin:0;font-size:1.72rem;font-weight:800;color:#233B5D;">{title}</h1>
-                {subtitle_html}
+                <h1 style="margin:0;font-size:1.72rem;font-weight:800;color:#233B5D;">{title}</h1>{subtitle_html}
             </div>
             <span style="
                 background:{badge_bg};
